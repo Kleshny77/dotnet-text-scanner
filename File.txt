@@ -1,5 +1,1 @@
-Hello world!
-This is a test file.
-This file is used to check the upload and analysis functionality.
-
-Word cloud should work!
+Тест Одно Облако Слов Проверка
