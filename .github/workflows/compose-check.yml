@@ -20,6 +20,9 @@ jobs:
           set -euo pipefail
           api=http://127.0.0.1:8080
           curl --fail --silent --show-error --retry 20 --retry-connrefused "$api/swagger/index.html" >/dev/null
+          for port in 8081 8082; do
+            curl --fail --silent --show-error --retry 20 --retry-connrefused "http://127.0.0.1:$port/weatherforecast" >/dev/null
+          done
           printf 'alpha alpha бета\n\nоборот\n' > "$RUNNER_TEMP/fixture.txt"
           id=$(curl --fail --silent --show-error -F "file=@$RUNNER_TEMP/fixture.txt;type=text/plain" "$api/upload" | jq -er .id)
           curl --fail --silent --show-error "$api/analysis?id=$id" | jq -e '.wordCount == 4 and .paragraphCount == 2 and (.wordCloudImageLocation | endswith(".svg"))'
