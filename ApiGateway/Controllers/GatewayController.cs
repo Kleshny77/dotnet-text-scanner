@@ -50,26 +50,13 @@ public class GatewayController : ControllerBase
     [HttpGet("wordcloud")]
     public async Task<IActionResult> GetWordCloud([FromQuery] Guid id)
     {
-        Console.WriteLine($"Received wordcloud request for id: {id}");
         var fileContent = await _storageClient.DownloadFileAsync(id);
-        
-        if (fileContent == null) 
-        {
-            Console.WriteLine($"File content is null for id: {id}");
-            return NotFound();
-        }
-        Console.WriteLine($"Successfully downloaded file content for id: {id}. Size: {fileContent.Length} bytes.");
-        
-        Console.WriteLine($"Calling GetWordCloudImageFromContentAsync for id: {id}");
+        if (fileContent is null) return NotFound();
+
         var image = await _analysisClient.GetWordCloudImageFromContentAsync(id, fileContent);
-        
-        if (image == null) 
-        {
-            Console.WriteLine($"GetWordCloudImageFromContentAsync returned null for id: {id}");
-            return BadRequest();
-        }
-        
-        Console.WriteLine($"Received image from GetWordCloudImageFromContentAsync for id: {id}. Size: {image.Length} bytes.");
-        return File(image, "image/png");
+        if (image is null) return BadRequest();
+
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return File(image, "image/svg+xml");
     }
-} 
+}

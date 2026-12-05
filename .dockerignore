@@ -1,0 +1,4 @@
+# Runtime data
+FileStorageService/files/
+FileAnalysisService/analysis/
+.git/

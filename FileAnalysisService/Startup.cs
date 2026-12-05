@@ -17,7 +17,6 @@ public class Startup
         services.AddDbContext<AnalysisDbContext>(options =>
             options.UseNpgsql(Configuration.GetConnectionString("DefaultConnection")));
         services.AddScoped<AnalysisManager>();
-        services.AddHttpClient();
     }
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
@@ -31,4 +30,4 @@ public class Startup
             endpoints.MapControllers();
         });
     }
-} 
+}

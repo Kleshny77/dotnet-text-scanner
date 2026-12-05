@@ -16,7 +16,7 @@ docker compose up --build
 
 Open the [API Gateway Swagger UI](http://localhost:8080/swagger/index.html). Upload the [sample file](FileExample.txt) with `POST /upload`, copy the returned `id`, and call `GET /analysis` with that ID.
 
-> Use sample text for analysis. The service sends the file contents to QuickChart to generate a word cloud and writes them to the debug log. This also happens on a regular `GET /analysis` request.
+The service generates the word cloud locally as SVG. Uploaded text stays inside the project services. Compose publishes ports on loopback, and its PostgreSQL settings are for local coursework.
 
 ## REST API
 
@@ -26,7 +26,7 @@ Open the [API Gateway Swagger UI](http://localhost:8080/swagger/index.html). Upl
 | `GET /download` | `id` | Original file |
 | `GET /analysis` | `id` | Calculates and stores statistics |
 | `GET /get` | `id` | Previously saved statistics |
-| `GET /wordcloud` | `id` | Word cloud as a PNG |
+| `GET /wordcloud` | `id` | Word cloud as SVG |
 
 Example upload from the repository root
 
@@ -40,7 +40,7 @@ curl -F 'file=@FileExample.txt' http://localhost:8080/upload
 |---|---|
 | [API Gateway](ApiGateway/Controllers/GatewayController.cs) | Accepts client requests and calls the storage and analysis services. |
 | [File Storage Service](FileStorageService/Controllers/FileController.cs) | Saves files and stores their metadata in PostgreSQL. |
-| [File Analysis Service](FileAnalysisService/Controllers/AnalysisController.cs) | Calculates text statistics, stores results in PostgreSQL, and retrieves the word cloud from QuickChart. |
+| [File Analysis Service](FileAnalysisService/Controllers/AnalysisController.cs) | Calculates text statistics, stores results in PostgreSQL, and generates the word cloud locally. |
 | [Common.Models](Common.Models) | Shared models for file metadata and analysis results. |
 
 Use the [Visual Studio solution](TextScannerSolution.sln) to build the application and browse its source. View all three service logs with `docker compose logs apigateway filestorageservice fileanalysisservice`.

@@ -16,7 +16,7 @@ docker compose up --build
 
 После старта открой [Swagger API Gateway](http://localhost:8080/swagger/index.html). Загрузи [учебный файл](FileExample.txt) через `POST /upload`, скопируй полученный `id` и вызови `GET /analysis` с этим идентификатором.
 
-> Для анализа используй учебный текст. Сервис отправляет содержимое файла в QuickChart для построения облака слов и пишет его в отладочный лог. Это происходит и при обычном вызове `GET /analysis`.
+Сервис строит облако слов локально в формате SVG. Содержимое загруженного файла остаётся в сервисах проекта. Порты Compose доступны только на локальном компьютере, а параметры PostgreSQL рассчитаны на учебный запуск.
 
 ## REST API
 
@@ -26,7 +26,7 @@ docker compose up --build
 | `GET /download` | `id` | Исходный файл |
 | `GET /analysis` | `id` | Расчёт и сохранение статистики |
 | `GET /get` | `id` | Ранее сохранённая статистика |
-| `GET /wordcloud` | `id` | Облако слов в PNG |
+| `GET /wordcloud` | `id` | Облако слов в SVG |
 
 Пример загрузки из корня проекта
 
@@ -40,7 +40,7 @@ curl -F 'file=@FileExample.txt' http://localhost:8080/upload
 |---|---|
 | [API Gateway](ApiGateway/Controllers/GatewayController.cs) | Принимает запросы клиента и вызывает сервисы хранения и анализа. |
 | [File Storage Service](FileStorageService/Controllers/FileController.cs) | Сохраняет файлы и хранит их метаданные в PostgreSQL. |
-| [File Analysis Service](FileAnalysisService/Controllers/AnalysisController.cs) | Считает статистику по тексту, сохраняет результат в PostgreSQL и получает облако слов через QuickChart. |
+| [File Analysis Service](FileAnalysisService/Controllers/AnalysisController.cs) | Считает статистику по тексту, сохраняет результат в PostgreSQL и строит облако слов локально. |
 | [Common.Models](Common.Models) | Общие модели метаданных файлов и результатов анализа. |
 
 Для сборки и навигации по коду есть [решение Visual Studio](TextScannerSolution.sln). Логи трёх сервисов доступны через `docker compose logs apigateway filestorageservice fileanalysisservice`.
