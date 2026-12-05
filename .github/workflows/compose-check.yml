@@ -1,0 +1,34 @@
+name: Compose smoke test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  word-cloud:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --wait --wait-timeout 120
+      - name: Check public analysis endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          api=http://127.0.0.1:8080
+          curl --fail --silent --show-error --retry 20 --retry-connrefused "$api/swagger/index.html" >/dev/null
+          printf 'alpha alpha бета\n\nоборот\n' > "$RUNNER_TEMP/fixture.txt"
+          id=$(curl --fail --silent --show-error -F "file=@$RUNNER_TEMP/fixture.txt;type=text/plain" "$api/upload" | jq -er .id)
+          curl --fail --silent --show-error "$api/analysis?id=$id" | jq -e '.wordCount == 4 and .paragraphCount == 2 and (.wordCloudImageLocation | endswith(".svg"))'
+          curl --fail --silent --show-error -D "$RUNNER_TEMP/headers.txt" "$api/wordcloud?id=$id" > "$RUNNER_TEMP/cloud.svg"
+          grep -qi '^content-type: image/svg+xml' "$RUNNER_TEMP/headers.txt"
+          python3 -c 'import sys, xml.etree.ElementTree as ET; root = ET.parse(sys.argv[1]).getroot(); assert root.tag == "{http://www.w3.org/2000/svg}svg"; assert {e.text for e in root.findall("{http://www.w3.org/2000/svg}text")} == {"alpha", "бета", "оборот"}' "$RUNNER_TEMP/cloud.svg"
+      - name: Collect logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Clean up
+        if: always()
+        run: docker compose down -v

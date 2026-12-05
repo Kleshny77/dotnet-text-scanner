@@ -44,3 +44,7 @@ msbuild.wrn
 *.zip
 *.tar.gz
 *.tgz
+
+# Runtime data
+FileStorageService/files/
+FileAnalysisService/analysis/
