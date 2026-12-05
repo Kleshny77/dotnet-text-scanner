@@ -1,8 +1,6 @@
-# Text Scanner 
+# Text Scanner
 
-## Описание
-
-Микросервисное приложение для загрузки, хранения, анализа текстовых файлов и генерации облака слов. Реализовано на C# с использованием ASP.NET Core и современной микросервисной архитектуры.
+Учебный проект на .NET 8. Загружает и хранит текстовые файлы, считает статистику по содержимому и строит облако слов. Можно начать с [тестового файла](FileExample.txt).
 
 ### Основные возможности
 
@@ -197,8 +195,8 @@ Common.Models/
 
 1. **Клонирование репозитория**
    ```bash
-   git clone <repository-url>
-   cd BHW_2
+   git clone https://github.com/Kleshny77/dotnet-text-scanner.git
+   cd dotnet-text-scanner
    ```
 
 2. **Сборка и запуск через Docker Compose**
@@ -208,7 +206,7 @@ Common.Models/
 
 3. **Проверка работоспособности**
    ```bash
-   curl http://localhost:8080/health
+   curl http://localhost:8080/swagger/index.html
    ```
 
 ## API Endpoints
